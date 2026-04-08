@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Book.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Library Management System</a> &gt; <a href="index.source.html" class="el_package">com.library.model</a> &gt; <span class="el_source">Book.java</span></div><h1>Book.java</h1><pre class="source lang-java linenums">package com.library.model;
+
+public class Book {
+
+    private String isbn;
+    private String title;
+    private String author;
+    private int totalCopies;
+    private int availableCopies;
+
+<span class="fc" id="L11">    public Book(String isbn, String title, String author, int totalCopies) {</span>
+<span class="fc bfc" id="L12" title="All 4 branches covered.">        if (isbn == null || isbn.isBlank()) throw new IllegalArgumentException(&quot;ISBN cannot be empty&quot;);</span>
+<span class="pc bpc" id="L13" title="1 of 4 branches missed.">        if (title == null || title.isBlank()) throw new IllegalArgumentException(&quot;Title cannot be empty&quot;);</span>
+<span class="pc bpc" id="L14" title="1 of 4 branches missed.">        if (author == null || author.isBlank()) throw new IllegalArgumentException(&quot;Author cannot be empty&quot;);</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        if (totalCopies &lt;= 0) throw new IllegalArgumentException(&quot;Total copies must be positive&quot;);</span>
+
+<span class="fc" id="L17">        this.isbn = isbn;</span>
+<span class="fc" id="L18">        this.title = title;</span>
+<span class="fc" id="L19">        this.author = author;</span>
+<span class="fc" id="L20">        this.totalCopies = totalCopies;</span>
+<span class="fc" id="L21">        this.availableCopies = totalCopies;</span>
+<span class="fc" id="L22">    }</span>
+
+    public boolean isAvailable() {
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        return availableCopies &gt; 0;</span>
+    }
+
+    public void decrementAvailable() {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (availableCopies == 0) throw new IllegalStateException(&quot;No copies available to borrow&quot;);</span>
+<span class="fc" id="L30">        availableCopies--;</span>
+<span class="fc" id="L31">    }</span>
+
+    public void incrementAvailable() {
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (availableCopies &gt;= totalCopies) throw new IllegalStateException(&quot;All copies already returned&quot;);</span>
+<span class="fc" id="L35">        availableCopies++;</span>
+<span class="fc" id="L36">    }</span>
+
+    // Getters
+<span class="fc" id="L39">    public String getIsbn() { return isbn; }</span>
+<span class="fc" id="L40">    public String getTitle() { return title; }</span>
+<span class="fc" id="L41">    public String getAuthor() { return author; }</span>
+<span class="fc" id="L42">    public int getTotalCopies() { return totalCopies; }</span>
+<span class="fc" id="L43">    public int getAvailableCopies() { return availableCopies; }</span>
+
+    @Override
+    public String toString() {
+<span class="fc" id="L47">        return String.format(&quot;Book{isbn='%s', title='%s', author='%s', available=%d/%d}&quot;,</span>
+<span class="fc" id="L48">                isbn, title, author, availableCopies, totalCopies);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
