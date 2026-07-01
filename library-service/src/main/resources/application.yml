@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: library-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/library_db}
+    username: ${SPRING_DATASOURCE_USERNAME:library}
+    password: ${SPRING_DATASOURCE_PASSWORD:library}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+server:
+  port: ${SERVER_PORT:8083}
+
+app:
+  clients:
+    users-base-url: ${APP_CLIENTS_USERS_BASE_URL:http://localhost:8081}
+    books-base-url: ${APP_CLIENTS_BOOKS_BASE_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
