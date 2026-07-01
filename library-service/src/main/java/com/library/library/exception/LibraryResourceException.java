@@ -9,4 +9,8 @@ public class LibraryResourceException extends RuntimeException {
     public LibraryResourceException(String message) {
         super(message);
     }
+
+    public LibraryResourceException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }

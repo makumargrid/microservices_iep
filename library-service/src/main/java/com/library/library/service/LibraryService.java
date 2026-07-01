@@ -5,6 +5,7 @@ import com.library.common.dto.BorrowRequest;
 import com.library.common.dto.LoanDto;
 import com.library.common.dto.ReturnRequest;
 import com.library.common.dto.UserDto;
+import com.library.library.client.LibraryDownstreamClient;
 import com.library.library.entity.LoanEntity;
 import com.library.library.entity.LoanStatus;
 import com.library.library.exception.LibraryResourceException;
@@ -12,12 +13,8 @@ import com.library.library.exception.LoanNotFoundException;
 import com.library.library.repository.LoanRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
-
 import java.util.List;
 
 @Service
@@ -25,25 +22,23 @@ import java.util.List;
 public class LibraryService {
 
     private final LoanRepository loanRepository;
-    private final RestTemplate restTemplate;
-    private static final String USERS_SERVICE = "http://users-service";
-    private static final String BOOKS_SERVICE = "http://books-service";
+    private final LibraryDownstreamClient downstreamClient;
 
-    public LibraryService(LoanRepository loanRepository, RestTemplate restTemplate) {
+    public LibraryService(LoanRepository loanRepository, LibraryDownstreamClient downstreamClient) {
         this.loanRepository = loanRepository;
-        this.restTemplate = restTemplate;
+        this.downstreamClient = downstreamClient;
     }
 
     public LoanDto borrowBook(BorrowRequest request) {
         validate(request);
 
-        UserDto user = getUser(request.userId());
-        BookDto book = getBook(request.bookId());
+        UserDto user = downstreamClient.fetchUser(request.userId());
+        BookDto book = downstreamClient.fetchBook(request.bookId());
         if (book.availableCopies() <= 0) {
             throw new LibraryResourceException("Book is not available");
         }
 
-        postBookAction(BOOKS_SERVICE, request.bookId(), "/borrow");
+        downstreamClient.updateBookAvailability(request.bookId(), "/borrow");
         LoanEntity saved = loanRepository.save(new LoanEntity(user.id(), user.fullName(), book.id(), book.title()));
         return toDto(saved);
     }
@@ -54,7 +49,7 @@ public class LibraryService {
             throw new LibraryResourceException("Loan is already returned");
         }
 
-        postBookAction(BOOKS_SERVICE, loan.getBookId(), "/return");
+        downstreamClient.updateBookAvailability(loan.getBookId(), "/return");
         loan.markReturned();
         return toDto(loanRepository.save(loan));
     }
@@ -79,33 +74,6 @@ public class LibraryService {
 
     public List<LoanDto> getLoansForUser(Long userId) {
         return loanRepository.findByUserId(userId).stream().map(this::toDto).toList();
-    }
-
-    private UserDto getUser(Long userId) {
-        try {
-            return restTemplate.getForObject(USERS_SERVICE + "/api/users/{id}", UserDto.class, userId);
-        } catch (RestClientException exception) {
-            throw new LibraryResourceException("Unable to fetch user " + userId + ": " + exception.getMessage());
-        }
-    }
-
-    private BookDto getBook(Long bookId) {
-        try {
-            return restTemplate.getForObject(BOOKS_SERVICE + "/api/books/{id}", BookDto.class, bookId);
-        } catch (RestClientException exception) {
-            throw new LibraryResourceException("Unable to fetch book " + bookId + ": " + exception.getMessage());
-        }
-    }
-
-    private void postBookAction(String baseUrl, Long bookId, String actionPath) {
-        try {
-            ResponseEntity<BookDto> response = restTemplate.postForEntity(baseUrl + "/api/books/{id}" + actionPath, null, BookDto.class, bookId);
-            if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
-                throw new LibraryResourceException("Downstream book update failed for book " + bookId);
-            }
-        } catch (RestClientException exception) {
-            throw new LibraryResourceException("Unable to update book " + bookId + ": " + exception.getMessage());
-        }
     }
 
     private void validate(BorrowRequest request) {

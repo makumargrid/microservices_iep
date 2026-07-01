@@ -1,6 +1,10 @@
 spring:
   application:
     name: library-service
+  cloud:
+    circuitbreaker:
+      resilience4j:
+        enabled: true
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/library_db}
     username: ${SPRING_DATASOURCE_USERNAME:library}
@@ -17,6 +21,28 @@ server:
 app:
   loadbalancer:
     strategy: ${APP_LOADBALANCER_STRATEGY:round-robin}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      usersService:
+        sliding-window-size: ${USERS_SERVICE_CB_WINDOW:5}
+        minimum-number-of-calls: ${USERS_SERVICE_CB_MIN_CALLS:3}
+        failure-rate-threshold: ${USERS_SERVICE_CB_FAILURE_RATE:50}
+        wait-duration-in-open-state: ${USERS_SERVICE_CB_WAIT:10s}
+      booksService:
+        sliding-window-size: ${BOOKS_SERVICE_CB_WINDOW:5}
+        minimum-number-of-calls: ${BOOKS_SERVICE_CB_MIN_CALLS:3}
+        failure-rate-threshold: ${BOOKS_SERVICE_CB_FAILURE_RATE:50}
+        wait-duration-in-open-state: ${BOOKS_SERVICE_CB_WAIT:10s}
+  retry:
+    instances:
+      usersService:
+        max-attempts: ${USERS_SERVICE_RETRY_ATTEMPTS:3}
+        wait-duration: ${USERS_SERVICE_RETRY_WAIT:1s}
+      booksService:
+        max-attempts: ${BOOKS_SERVICE_RETRY_ATTEMPTS:3}
+        wait-duration: ${BOOKS_SERVICE_RETRY_WAIT:1s}
 
 eureka:
   client:
