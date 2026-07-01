@@ -1,0 +1,34 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: users-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - users-service:9001
+
+  - job_name: books-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - books-service:9002
+
+  - job_name: library-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - library-service:9003
+
+  - job_name: discovery-server
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - eureka-server:9004
+
+  - job_name: api-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - api-gateway:9005

@@ -36,7 +36,12 @@ eureka:
     prefer-ip-address: true
 
 management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:9005}
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
+  endpoint:
+    prometheus:
+      enabled: true
