@@ -29,6 +29,9 @@ eureka:
 management:
   server:
     port: ${MANAGEMENT_SERVER_PORT:9002}
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLE_PROBABILITY:1.0}
   endpoints:
     web:
       exposure:
@@ -36,3 +39,6 @@ management:
   endpoint:
     prometheus:
       enabled: true
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://zipkin:9411/api/v2/spans}
