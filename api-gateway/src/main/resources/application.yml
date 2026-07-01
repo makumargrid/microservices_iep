@@ -4,6 +4,10 @@ spring:
   cloud:
     gateway:
       routes:
+        - id: auth-service
+          uri: lb://users-service
+          predicates:
+            - Path=/api/auth/**
         - id: users-service
           uri: lb://users-service
           predicates:
@@ -18,6 +22,11 @@ spring:
             - Path=/api/library/**
 server:
   port: 8080
+
+app:
+  security:
+    jwt:
+      secret: ${APP_SECURITY_JWT_SECRET:library-microservices-shared-jwt-secret-key-2026}
 
 eureka:
   client:

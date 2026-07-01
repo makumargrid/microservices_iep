@@ -38,11 +38,15 @@ public class UserEntity {
     }
 
     public static UserEntity from(CreateUserRequest request) {
+        return from(request, request.password());
+    }
+
+    public static UserEntity from(CreateUserRequest request, String passwordHash) {
         UserEntity entity = new UserEntity();
         entity.setUsername(request.username());
         entity.setFullName(request.fullName());
         entity.setEmail(request.email());
-        entity.setPasswordHash(request.password());
+        entity.setPasswordHash(passwordHash);
         entity.setRole(UserRole.fromValue(request.role()));
         return entity;
     }

@@ -19,6 +19,9 @@ server:
   port: ${SERVER_PORT:0}
 
 app:
+  security:
+    jwt:
+      secret: ${APP_SECURITY_JWT_SECRET:library-microservices-shared-jwt-secret-key-2026}
   loadbalancer:
     strategy: ${APP_LOADBALANCER_STRATEGY:round-robin}
 

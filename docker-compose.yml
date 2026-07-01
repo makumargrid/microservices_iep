@@ -67,6 +67,7 @@ services:
       SPRING_DATASOURCE_USERNAME: users
       SPRING_DATASOURCE_PASSWORD: users
       EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka
+      APP_SECURITY_JWT_SECRET: library-microservices-shared-jwt-secret-key-2026
     depends_on:
       users-db:
         condition: service_healthy
@@ -83,6 +84,7 @@ services:
       SPRING_DATASOURCE_USERNAME: books
       SPRING_DATASOURCE_PASSWORD: books
       EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka
+      APP_SECURITY_JWT_SECRET: library-microservices-shared-jwt-secret-key-2026
     depends_on:
       books-db:
         condition: service_healthy
@@ -95,6 +97,7 @@ services:
     container_name: api-gateway
     environment:
       EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka
+      APP_SECURITY_JWT_SECRET: library-microservices-shared-jwt-secret-key-2026
     ports:
       - "8080:8080"
     depends_on:
@@ -118,6 +121,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: library
       EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka
       APP_LOADBALANCER_STRATEGY: round-robin
+      APP_SECURITY_JWT_SECRET: library-microservices-shared-jwt-secret-key-2026
       USERS_SERVICE_CB_WINDOW: 5
       USERS_SERVICE_CB_MIN_CALLS: 3
       USERS_SERVICE_CB_FAILURE_RATE: 50

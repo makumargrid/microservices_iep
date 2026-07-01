@@ -9,6 +9,7 @@ import com.library.users.exception.UserValidationException;
 import com.library.users.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,9 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public UserDto createUser(CreateUserRequest request) {
@@ -31,7 +34,7 @@ public class UserService {
             throw new UserValidationException("Email already exists");
         }
 
-        UserEntity entity = UserEntity.from(request);
+        UserEntity entity = UserEntity.from(request, passwordEncoder.encode(request.password()));
         return toDto(userRepository.save(entity));
     }
 
@@ -41,7 +44,7 @@ public class UserService {
         entity.setUsername(request.username().trim());
         entity.setFullName(request.fullName().trim());
         entity.setEmail(request.email().trim());
-        entity.setPasswordHash(request.password());
+        entity.setPasswordHash(passwordEncoder.encode(request.password()));
         entity.setRole(UserRole.fromValue(request.role()));
         return toDto(userRepository.save(entity));
     }
@@ -52,6 +55,11 @@ public class UserService {
 
     public UserDto getUser(Long id) {
         return toDto(getEntity(id));
+    }
+
+    public UserDto getUserByUsername(String username) {
+        return toDto(userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException(username)));
     }
 
     public Page<UserDto> getAllUsers(Pageable pageable) {
