@@ -14,6 +14,10 @@ spring:
 server:
   port: ${SERVER_PORT:0}
 
+app:
+  loadbalancer:
+    strategy: ${APP_LOADBALANCER_STRATEGY:round-robin}
+
 eureka:
   client:
     service-url:

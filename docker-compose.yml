@@ -99,6 +99,7 @@ services:
       SPRING_DATASOURCE_USERNAME: library
       SPRING_DATASOURCE_PASSWORD: library
       EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka
+      APP_LOADBALANCER_STRATEGY: round-robin
     depends_on:
       library-db:
         condition: service_healthy

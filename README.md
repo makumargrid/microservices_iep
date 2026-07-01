@@ -23,3 +23,10 @@ docker compose up -d --build
 - Users service: `8081`
 - Books service: `8082`
 - Library service: `8083`
+
+## Load Balancing
+
+Set `APP_LOADBALANCER_STRATEGY` in `library-service` to:
+
+- `round-robin` to rotate calls across instances
+- `random` to spread traffic randomly across instances

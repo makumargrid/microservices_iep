@@ -1,5 +1,6 @@
 package com.library.library.config;
 
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,6 +12,7 @@ import java.time.Duration;
 public class RestTemplateConfig {
 
     @Bean
+    @LoadBalanced
     RestTemplate restTemplate(RestTemplateBuilder builder) {
         return builder
                 .setConnectTimeout(Duration.ofSeconds(3))

@@ -5,21 +5,16 @@ import com.library.common.dto.BorrowRequest;
 import com.library.common.dto.LoanDto;
 import com.library.common.dto.ReturnRequest;
 import com.library.common.dto.UserDto;
-import com.library.library.config.LibraryProperties;
 import com.library.library.entity.LoanEntity;
 import com.library.library.entity.LoanStatus;
 import com.library.library.exception.LibraryResourceException;
 import com.library.library.exception.LoanNotFoundException;
 import com.library.library.repository.LoanRepository;
-import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
-
-import java.net.URI;
-
 import java.util.List;
 
 @Service
@@ -28,14 +23,12 @@ public class LibraryService {
 
     private final LoanRepository loanRepository;
     private final RestTemplate restTemplate;
-    private final LibraryProperties properties;
-    private final DiscoveryClient discoveryClient;
+    private static final String USERS_SERVICE = "http://users-service";
+    private static final String BOOKS_SERVICE = "http://books-service";
 
-    public LibraryService(LoanRepository loanRepository, RestTemplate restTemplate, LibraryProperties properties, DiscoveryClient discoveryClient) {
+    public LibraryService(LoanRepository loanRepository, RestTemplate restTemplate) {
         this.loanRepository = loanRepository;
         this.restTemplate = restTemplate;
-        this.properties = properties;
-        this.discoveryClient = discoveryClient;
     }
 
     public LoanDto borrowBook(BorrowRequest request) {
@@ -47,7 +40,7 @@ public class LibraryService {
             throw new LibraryResourceException("Book is not available");
         }
 
-        postBookAction(resolveBaseUrl("books-service"), request.bookId(), "/borrow");
+        postBookAction(BOOKS_SERVICE, request.bookId(), "/borrow");
         LoanEntity saved = loanRepository.save(new LoanEntity(user.id(), user.fullName(), book.id(), book.title()));
         return toDto(saved);
     }
@@ -58,7 +51,7 @@ public class LibraryService {
             throw new LibraryResourceException("Loan is already returned");
         }
 
-        postBookAction(properties.getBooksBaseUrl(), loan.getBookId(), "/return");
+        postBookAction(BOOKS_SERVICE, loan.getBookId(), "/return");
         loan.markReturned();
         return toDto(loanRepository.save(loan));
     }
@@ -77,7 +70,7 @@ public class LibraryService {
 
     private UserDto getUser(Long userId) {
         try {
-            return restTemplate.getForObject(resolveBaseUrl("users-service") + "/api/users/{id}", UserDto.class, userId);
+            return restTemplate.getForObject(USERS_SERVICE + "/api/users/{id}", UserDto.class, userId);
         } catch (RestClientException exception) {
             throw new LibraryResourceException("Unable to fetch user " + userId + ": " + exception.getMessage());
         }
@@ -85,7 +78,7 @@ public class LibraryService {
 
     private BookDto getBook(Long bookId) {
         try {
-            return restTemplate.getForObject(resolveBaseUrl("books-service") + "/api/books/{id}", BookDto.class, bookId);
+            return restTemplate.getForObject(BOOKS_SERVICE + "/api/books/{id}", BookDto.class, bookId);
         } catch (RestClientException exception) {
             throw new LibraryResourceException("Unable to fetch book " + bookId + ": " + exception.getMessage());
         }
@@ -100,13 +93,6 @@ public class LibraryService {
         } catch (RestClientException exception) {
             throw new LibraryResourceException("Unable to update book " + bookId + ": " + exception.getMessage());
         }
-    }
-
-    private String resolveBaseUrl(String serviceId) {
-        return discoveryClient.getInstances(serviceId).stream()
-                .findFirst()
-                .map(instance -> URI.create(instance.getUri().toString()).toString())
-                .orElseThrow(() -> new LibraryResourceException("No healthy instances registered for " + serviceId));
     }
 
     private void validate(BorrowRequest request) {
