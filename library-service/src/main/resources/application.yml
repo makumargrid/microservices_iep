@@ -12,12 +12,15 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 server:
-  port: ${SERVER_PORT:8083}
+  port: ${SERVER_PORT:0}
 
-app:
-  clients:
-    users-base-url: ${APP_CLIENTS_USERS_BASE_URL:http://localhost:8081}
-    books-base-url: ${APP_CLIENTS_BOOKS_BASE_URL:http://localhost:8082}
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_DEFAULT_ZONE:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
 
 management:
   endpoints:

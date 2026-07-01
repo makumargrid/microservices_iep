@@ -1,4 +1,11 @@
 services:
+  eureka-server:
+    build:
+      context: ./discovery-server
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+
   users-db:
     image: postgres:16-alpine
     container_name: users-db
@@ -55,47 +62,48 @@ services:
       context: ./users-service
     container_name: users-service
     environment:
-      SERVER_PORT: 8081
+      SERVER_PORT: 0
       SPRING_DATASOURCE_URL: jdbc:postgresql://users-db:5432/users_db
       SPRING_DATASOURCE_USERNAME: users
       SPRING_DATASOURCE_PASSWORD: users
-    ports:
-      - "8081:8081"
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka
     depends_on:
       users-db:
         condition: service_healthy
+      eureka-server:
+        condition: service_started
 
   books-service:
     build:
       context: ./books-service
     container_name: books-service
     environment:
-      SERVER_PORT: 8082
+      SERVER_PORT: 0
       SPRING_DATASOURCE_URL: jdbc:postgresql://books-db:5432/books_db
       SPRING_DATASOURCE_USERNAME: books
       SPRING_DATASOURCE_PASSWORD: books
-    ports:
-      - "8082:8082"
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka
     depends_on:
       books-db:
         condition: service_healthy
+      eureka-server:
+        condition: service_started
 
   library-service:
     build:
       context: ./library-service
     container_name: library-service
     environment:
-      SERVER_PORT: 8083
+      SERVER_PORT: 0
       SPRING_DATASOURCE_URL: jdbc:postgresql://library-db:5432/library_db
       SPRING_DATASOURCE_USERNAME: library
       SPRING_DATASOURCE_PASSWORD: library
-      APP_CLIENTS_USERS_BASE_URL: http://users-service:8081
-      APP_CLIENTS_BOOKS_BASE_URL: http://books-service:8082
-    ports:
-      - "8083:8083"
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka
     depends_on:
       library-db:
         condition: service_healthy
+      eureka-server:
+        condition: service_started
       users-service:
         condition: service_started
       books-service:
