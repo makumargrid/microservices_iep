@@ -3,17 +3,19 @@ package com.library.library.controller;
 import com.library.common.dto.BorrowRequest;
 import com.library.common.dto.LoanDto;
 import com.library.common.dto.ReturnRequest;
+import com.library.library.entity.LoanStatus;
 import com.library.library.service.LibraryService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/library")
@@ -36,8 +38,13 @@ public class LibraryController {
     }
 
     @GetMapping("/loans")
-    public List<LoanDto> getAllLoans() {
-        return libraryService.getAllLoans();
+    public Page<LoanDto> getAllLoans(
+            Pageable pageable,
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String status
+    ) {
+        LoanStatus loanStatus = status == null || status.isBlank() ? null : LoanStatus.valueOf(status.toUpperCase());
+        return libraryService.getAllLoans(pageable, userId, loanStatus);
     }
 
     @GetMapping("/loans/{id}")

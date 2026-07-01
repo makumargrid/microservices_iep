@@ -3,6 +3,8 @@ package com.library.books.controller;
 import com.library.books.service.BookService;
 import com.library.common.dto.BookDto;
 import com.library.common.dto.CreateBookRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,8 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/books")
 public class BookController {
@@ -28,8 +28,8 @@ public class BookController {
     }
 
     @GetMapping
-    public List<BookDto> getAllBooks() {
-        return bookService.getAllBooks();
+    public Page<BookDto> getAllBooks(Pageable pageable) {
+        return bookService.getAllBooks(pageable);
     }
 
     @GetMapping("/{id}")
@@ -38,8 +38,8 @@ public class BookController {
     }
 
     @GetMapping("/search")
-    public List<BookDto> searchBooks(@RequestParam String query) {
-        return bookService.searchBooks(query);
+    public Page<BookDto> searchBooks(@RequestParam String query, Pageable pageable) {
+        return bookService.searchBooks(query, pageable);
     }
 
     @PostMapping

@@ -10,11 +10,14 @@ import com.library.library.entity.LoanStatus;
 import com.library.library.exception.LibraryResourceException;
 import com.library.library.exception.LoanNotFoundException;
 import com.library.library.repository.LoanRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
+
 import java.util.List;
 
 @Service
@@ -60,8 +63,18 @@ public class LibraryService {
         return toDto(loanRepository.findById(loanId).orElseThrow(() -> new LoanNotFoundException(loanId)));
     }
 
-    public List<LoanDto> getAllLoans() {
-        return loanRepository.findAll().stream().map(this::toDto).toList();
+    public Page<LoanDto> getAllLoans(Pageable pageable, Long userId, LoanStatus status) {
+        Page<LoanEntity> loans;
+        if (userId != null && status != null) {
+            loans = loanRepository.findByUserIdAndStatus(userId, status, pageable);
+        } else if (userId != null) {
+            loans = loanRepository.findByUserId(userId, pageable);
+        } else if (status != null) {
+            loans = loanRepository.findByStatus(status, pageable);
+        } else {
+            loans = loanRepository.findAll(pageable);
+        }
+        return loans.map(this::toDto);
     }
 
     public List<LoanDto> getLoansForUser(Long userId) {

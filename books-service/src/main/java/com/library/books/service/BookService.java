@@ -6,10 +6,10 @@ import com.library.books.exception.BookValidationException;
 import com.library.books.repository.BookRepository;
 import com.library.common.dto.BookDto;
 import com.library.common.dto.CreateBookRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @Transactional
@@ -49,19 +49,17 @@ public class BookService {
         return getEntity(id).toDto();
     }
 
-    public List<BookDto> getAllBooks() {
-        return bookRepository.findAll().stream().map(BookEntity::toDto).toList();
+    public Page<BookDto> getAllBooks(Pageable pageable) {
+        return bookRepository.findAll(pageable).map(BookEntity::toDto);
     }
 
-    public List<BookDto> searchBooks(String query) {
+    public Page<BookDto> searchBooks(String query, Pageable pageable) {
         if (query == null || query.isBlank()) {
-            return getAllBooks();
+            return getAllBooks(pageable);
         }
         return bookRepository
-                .findByTitleContainingIgnoreCaseOrAuthorContainingIgnoreCaseOrIsbnContainingIgnoreCase(query, query, query)
-                .stream()
-                .map(BookEntity::toDto)
-                .toList();
+                .findByTitleContainingIgnoreCaseOrAuthorContainingIgnoreCaseOrIsbnContainingIgnoreCase(query, query, query, pageable)
+                .map(BookEntity::toDto);
     }
 
     public BookDto borrowBook(Long id) {

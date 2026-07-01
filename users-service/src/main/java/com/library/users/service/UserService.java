@@ -7,10 +7,10 @@ import com.library.users.entity.UserRole;
 import com.library.users.exception.UserNotFoundException;
 import com.library.users.exception.UserValidationException;
 import com.library.users.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @Transactional
@@ -54,19 +54,17 @@ public class UserService {
         return toDto(getEntity(id));
     }
 
-    public List<UserDto> getAllUsers() {
-        return userRepository.findAll().stream().map(this::toDto).toList();
+    public Page<UserDto> getAllUsers(Pageable pageable) {
+        return userRepository.findAll(pageable).map(this::toDto);
     }
 
-    public List<UserDto> searchUsers(String query) {
+    public Page<UserDto> searchUsers(String query, Pageable pageable) {
         if (query == null || query.isBlank()) {
-            return getAllUsers();
+            return getAllUsers(pageable);
         }
         return userRepository
-                .findByUsernameContainingIgnoreCaseOrFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(query, query, query)
-                .stream()
-                .map(this::toDto)
-                .toList();
+                .findByUsernameContainingIgnoreCaseOrFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(query, query, query, pageable)
+                .map(this::toDto);
     }
 
     private UserEntity getEntity(Long id) {
